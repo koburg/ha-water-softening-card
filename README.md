@@ -93,8 +93,12 @@ The card does not convert distance to a percentage or select between different s
 
 ## Publishing to the Marketplace catalog
 
-Adding the public repository from a link allows installation before it appears in the shared catalog. To make it searchable for everyone, the repository owner must satisfy the [catalog requirements](https://contributors.home-assistant.io/marketplace/guides/catalog/#before-you-open-the-pull-request) and submit it for review. The repository needs a description, topics, issues, a recognized open-source license, a passing HACS validation action, and a published release. These publishing steps have not been completed in this local folder.
+Adding the public repository from a link allows installation before it appears in the shared catalog. To make it searchable for everyone, the repository owner must satisfy the [catalog requirements](https://contributors.home-assistant.io/marketplace/guides/catalog/#before-you-open-the-pull-request) and submit it for review. The repository needs a description, topics, issues, a recognized open-source license, a passing HACS validation action, and a published release.
+
+## Releases
+
+Changes pushed to `main` are tested and published automatically as GitHub releases. The first version is `1.0.0`; later releases advance as `1.1.0`, `1.2.0`, through `1.9.0`, then `2.0.0`. A rerun for an already released commit does not create another version. Unsupported existing release formats cause the workflow to fail rather than guess a version.
 
 ## Tests
 
-Run `node --test tests/ha-water-softening-system-card.test.cjs` from the repository root.
+Run `node --test tests/*.test.cjs` from the repository root.

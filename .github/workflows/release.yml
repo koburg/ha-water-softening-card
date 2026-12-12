@@ -1,0 +1,38 @@
+name: Release
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  queue: max
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test card and versioning
+        run: node --test tests/*.test.cjs
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          git fetch origin main
+          if [ "$GITHUB_SHA" != "$(git rev-parse origin/main)" ]; then
+            echo "Skipping an older main commit."
+            exit 0
+          fi
+          version="$(gh api --paginate --slurp "repos/$GH_REPO/releases?per_page=100" | node scripts/next-version.cjs "$GITHUB_SHA")"
+          if [ -z "$version" ]; then
+            echo "This commit has already been released."
+            exit 0
+          fi
+          gh release create "$version" --target "$GITHUB_SHA" --title "$version" --generate-notes

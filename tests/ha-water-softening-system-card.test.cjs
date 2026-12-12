@@ -1,0 +1,140 @@
+const { readFileSync } = require("node:fs");
+const { runInNewContext } = require("node:vm");
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const path = require("node:path");
+
+const source = readFileSync(path.join(__dirname, "../ha-water-softening-system-card.js"), "utf8");
+const elements = {};
+class Element {
+  attachShadow() {
+    this.shadowRoot = { innerHTML: "", querySelectorAll: () => [], append: (child) => { this.child = child; } };
+  }
+  addEventListener(type, handler) {
+    this.listeners ||= {};
+    this.listeners[type] = handler;
+  }
+  dispatchEvent(event) {
+    this.dispatched = event;
+  }
+}
+runInNewContext(source, {
+  HTMLElement: Element,
+  customElements: { define: (name, card) => { elements[name] = card; } },
+  document: { createElement: (name) => elements[name] ? new elements[name]() : new Element() },
+  CustomEvent: class {
+    constructor(type, options) { this.type = type; Object.assign(this, options); }
+  },
+  window: {},
+  Intl,
+});
+const Card = elements["ha-water-softening-system-card"];
+const Editor = elements["ha-water-softening-system-card-editor"];
+
+function render(state) {
+  const card = new Card();
+  card.setConfig({ entity: "sensor.salt" });
+  card.hass = {
+    language: "da",
+    states: state === undefined ? {} : { "sensor.salt": { state, attributes: {} } },
+  };
+  return card;
+}
+
+test("valid percentage updates text and the actual tank fill", () => {
+  const card = render("13.25");
+  assert.match(card.shadowRoot.innerHTML, /13,25 %/);
+  assert.match(card.shadowRoot.innerHTML, /y="238\.825" width="152" height="25\.175"/);
+  card.hass = { language: "da", states: { "sensor.salt": { state: "100", attributes: {} } } };
+  assert.match(card.shadowRoot.innerHTML, /y="74" width="152" height="190"/);
+  card.hass = { language: "da", states: { "sensor.salt": { state: "0", attributes: {} } } };
+  assert.match(card.shadowRoot.innerHTML, /y="264" width="152" height="0"/);
+});
+
+test("invalid or absent measurements never appear as an empty or full reading", () => {
+  for (const state of [undefined, "", "unknown", "unavailable", "-1", "101"]) {
+    const card = render(state);
+    assert.match(card.shadowRoot.innerHTML, /Ikke tilgængelig/);
+    assert.match(card.shadowRoot.innerHTML, /width="152" height="0"/);
+  }
+});
+
+test("rows include all configured entities and escape user-provided text", () => {
+  const card = new Card();
+  card.setConfig({
+    entity: "sensor.salt",
+    title: "<unsafe>",
+    entities: Array.from({ length: 13 }, (_, index) => ({
+      entity: `sensor.extra_${index}`,
+      name: index === 0 ? "<name>" : `Entity ${index}`,
+      secondary_info: index === 0 ? "last_changed" : undefined,
+    })),
+  });
+  card.hass = {
+    language: "da",
+    states: {
+      "sensor.salt": { state: "13.25", attributes: {} },
+      "sensor.extra_0": { state: "<value>", attributes: {}, last_changed: "2026-12-06T13:00:00Z" },
+    },
+  };
+  const html = card.shadowRoot.innerHTML;
+  assert.equal((html.match(/class="entity" type="button"/g) || []).length, 13);
+  assert.match(html, /&lt;unsafe&gt;/);
+  assert.match(html, /&lt;name&gt;/);
+  assert.match(html, /&lt;value&gt;/);
+  assert.match(html, /Sidst ændret:/);
+  assert.match(html, /Ikke fundet/);
+});
+
+test("invalid configuration is reported", () => {
+  const card = new Card();
+  assert.throws(() => card.setConfig({}), /procent-entitet/);
+  assert.throws(() => card.setConfig({ entity: "sensor.salt", entities: "bad" }), /liste/);
+  assert.throws(() => card.setConfig({ entity: "sensor.salt", entities: [{}] }), /Hver række/);
+  assert.throws(() => card.setConfig({ entity: "sensor.salt", entities: [{ entity: "sensor.x", secondary_info: "bad" }] }), /last_changed/);
+});
+
+test("visual editor provides entity selectors for the salt level and extra rows", () => {
+  const editor = Card.getConfigElement();
+  assert.ok(editor instanceof Editor);
+  assert.equal(editor._form.schema[1].selector.entity.multiple, undefined);
+  assert.equal(editor._form.schema[2].selector.entity.multiple, true);
+  assert.equal(editor._form.schema[2].selector.entity.reorder, true);
+  const hass = { states: {} };
+  editor.hass = hass;
+  assert.equal(editor._form.hass, hass);
+  editor.setConfig({ type: "custom:ha-water-softening-system-card" });
+  assert.equal(editor._form.data.entity, undefined);
+});
+
+test("visual edits preserve row options, duplicates, other settings and selected order", () => {
+  const editor = new Editor();
+  const first = { entity: "sensor.a", name: "A", secondary_info: "last_changed" };
+  const duplicate = { entity: "sensor.a", name: "Other A" };
+  editor.setConfig({
+    type: "custom:ha-water-softening-system-card",
+    entity: "sensor.salt",
+    title: "Old",
+    visibility: [{ condition: "screen" }],
+    entities: [first, "sensor.b", duplicate],
+  });
+  assert.deepEqual(Array.from(editor._form.data.selected_entities), ["sensor.a", "sensor.b"]);
+  let stopped = false;
+  editor._valueChanged({
+    detail: { value: { title: "New", entity: "sensor.level", selected_entities: ["sensor.b", "sensor.a", "sensor.c"] } },
+    stopPropagation() { stopped = true; },
+  });
+  assert.equal(stopped, true);
+  assert.equal(editor.dispatched.type, "config-changed");
+  const config = editor.dispatched.detail.config;
+  assert.equal(config.entity, "sensor.level");
+  assert.equal(config.title, "New");
+  assert.equal(config.visibility[0].condition, "screen");
+  assert.deepEqual(Array.from(config.entities), ["sensor.b", first, duplicate, "sensor.c"]);
+  editor._valueChanged({
+    detail: { value: { entity: "sensor.level", selected_entities: ["sensor.c"] } },
+    stopPropagation() {},
+  });
+  assert.deepEqual(Array.from(editor.dispatched.detail.config.entities), ["sensor.c"]);
+  assert.equal(editor.dispatched.detail.config.title, undefined);
+});

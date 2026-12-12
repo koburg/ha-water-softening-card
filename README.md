@@ -12,12 +12,12 @@ The card is read-only. Selecting a row opens Home Assistant's more-info dialog, 
 
 ## Marketplace installation
 
-This folder is prepared as the root of a separate public GitHub repository named `ha-water-softening-system-card`. It must be published as its own repository before the Marketplace can install it; a subfolder in another repository is not sufficient.
+The card is published in the [ha-water-softening-card repository](https://github.com/koburg/ha-water-softening-card).
 
 1. In Home Assistant 2026.11 or later, go to **Settings > Marketplace** and select **Add from link**.
-2. Connect GitHub if prompted, add the public repository URL, and choose **Dashboard** if asked for the type.
+2. Connect GitHub if prompted, add `https://github.com/koburg/ha-water-softening-card`, and choose **Dashboard** if asked for the type.
 3. Open the repository in the Marketplace and select **Install**. Reload the browser afterwards.
-4. Add a manual card to a dashboard and configure it as shown below.
+4. Add **HA Water Softening System Card** to a dashboard and choose the entities in its visual editor.
 
 See [Marketplace custom repositories](https://www.home-assistant.io/integrations/marketplace/#custom-repositories) and [dashboard installation](https://www.home-assistant.io/integrations/marketplace/#installing-a-repository). On older Home Assistant versions, use [HACS custom repositories](https://hacs.xyz/docs/faq/custom_repositories/).
 
@@ -28,7 +28,13 @@ See [Marketplace custom repositories](https://www.home-assistant.io/integrations
 3. If the `www` directory was just created, restart Home Assistant. Reload the browser after registering or updating the resource. See [Serve the file](https://contributors.home-assistant.io/frontend/custom-ui/resources/#serve-the-file).
 4. Add a manual card to a dashboard and configure it as shown below. See [Custom cards](https://contributors.home-assistant.io/frontend/custom-ui/card/#a-first-card).
 
-## Configuration
+## Visual configuration
+
+Edit the dashboard, add **HA Water Softening System Card**, and select the percentage sensor under **Salt tilbage (%)**. Use **Øvrige entiteter** to add, remove, and reorder any other entities, and optionally set the title. The entity selectors can search all domains. See [Home Assistant's card editor documentation](https://contributors.home-assistant.io/frontend/custom-ui/card-editor/#a-visual-editor-of-your-own).
+
+Existing YAML row names and `secondary_info` settings remain attached to their entities when selecting or reordering them. These options can be changed in the YAML editor. Duplicate rows for the same entity are kept together; removing that entity removes all its rows.
+
+## YAML configuration
 
 Replace the placeholders with entity IDs from your own Home Assistant installation. The `entity` at the top is the salt percentage used for the illustration; add any other entities under `entities`. The example is a template and is not usable until the placeholders have been replaced.
 

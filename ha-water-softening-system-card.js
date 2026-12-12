@@ -1,4 +1,12 @@
 class HaWaterSofteningSystemCard extends HTMLElement {
+  static getConfigElement() {
+    return document.createElement("ha-water-softening-system-card-editor");
+  }
+
+  static getStubConfig() {
+    return {};
+  }
+
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
@@ -168,6 +176,73 @@ class HaWaterSofteningSystemCard extends HTMLElement {
   }
 }
 
+class HaWaterSofteningSystemCardEditor extends HTMLElement {
+  constructor() {
+    super();
+    this.attachShadow({ mode: "open" });
+    this._form = document.createElement("ha-form");
+    this._form.schema = [
+      { name: "title", selector: { text: {} } },
+      { name: "entity", required: true, selector: { entity: {} } },
+      { name: "selected_entities", selector: { entity: { multiple: true, reorder: true } } },
+    ];
+    this._form.computeLabel = (schema) => ({
+      title: "Titel",
+      entity: "Salt tilbage (%)",
+      selected_entities: "Øvrige entiteter",
+    })[schema.name];
+    this._form.computeHelper = (schema) => schema.name === "entity"
+      ? "Vælg en sensor, der viser saltbeholdningen i procent."
+      : undefined;
+    this._form.addEventListener("value-changed", (event) => this._valueChanged(event));
+    this.shadowRoot.append(this._form);
+  }
+
+  setConfig(config) {
+    this._config = config;
+    this._updateForm();
+  }
+
+  set hass(hass) {
+    this._form.hass = hass;
+  }
+
+  _updateForm() {
+    if (!this._config) return;
+    this._form.data = {
+      title: this._config.title,
+      entity: this._config.entity,
+      selected_entities: [...new Set((this._config.entities || []).map((row) =>
+        typeof row === "string" ? row : row.entity
+      ))],
+    };
+  }
+
+  _valueChanged(event) {
+    if (!this._config) return;
+    event.stopPropagation();
+    const data = event.detail.value;
+    const config = { ...this._config };
+    if (data.title) config.title = data.title;
+    else delete config.title;
+    if (data.entity) config.entity = data.entity;
+    else delete config.entity;
+
+    const selected = data.selected_entities || [];
+    const existing = this._config.entities || [];
+    config.entities = selected.flatMap((id) => {
+      const matches = existing.filter((row) => (typeof row === "string" ? row : row.entity) === id);
+      return matches.length ? matches : [id];
+    });
+
+    this._config = config;
+    this.dispatchEvent(new CustomEvent("config-changed", {
+      detail: { config }, bubbles: true, composed: true,
+    }));
+  }
+}
+
+customElements.define("ha-water-softening-system-card-editor", HaWaterSofteningSystemCardEditor);
 customElements.define("ha-water-softening-system-card", HaWaterSofteningSystemCard);
 window.customCards = window.customCards || [];
 window.customCards.push({

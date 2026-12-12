@@ -108,6 +108,10 @@ test("themes retain the solid rounded tank fill and default to grey", () => {
   assert.match(card.shadowRoot.innerHTML, /height="25\.175" fill="#b9d5de"/);
   card.setConfig({ entity: "sensor.salt", theme: "grey" });
   assert.match(card.shadowRoot.innerHTML, /<ha-card>/);
+  card.setConfig({ entity: "sensor.salt", theme: "full-dark" });
+  assert.match(card.shadowRoot.innerHTML, /<ha-card class="full-dark">/);
+  assert.match(card.shadowRoot.innerHTML, /ha-card\.full-dark \{[^}]*background: #000;/);
+  assert.match(card.shadowRoot.innerHTML, /height="25\.175" fill="#b9d5de"/);
 });
 
 test("column layout defaults to two and changes to one without affecting rows", () => {
@@ -139,7 +143,7 @@ test("visual editor provides entity selectors for the salt level and extra rows"
   assert.equal(editor._form.data.columns, "2");
   assert.equal(editor._form.data.theme, "grey");
   assert.deepEqual(Array.from(editor._form.schema[3].selector.select.options, (option) => option.value), ["1", "2"]);
-  assert.deepEqual(Array.from(editor._form.schema[4].selector.select.options, (option) => option.value), ["grey", "dark"]);
+  assert.deepEqual(Array.from(editor._form.schema[4].selector.select.options, (option) => option.value), ["grey", "dark", "full-dark"]);
 });
 
 test("visual edits preserve row options, duplicates, other settings and selected order", () => {
@@ -179,4 +183,37 @@ test("visual edits preserve row options, duplicates, other settings and selected
   editor.setConfig(editor.dispatched.detail.config);
   assert.equal(editor._form.data.columns, "1");
   assert.equal(editor._form.data.theme, "dark");
+});
+
+test("row names can be edited, cleared and reordered without losing other settings", () => {
+  const editor = new Editor();
+  editor.setConfig({
+    entity: "sensor.salt",
+    entities: ["sensor.a", { entity: "sensor.b", name: "Old", secondary_info: "last_changed" }, { entity: "sensor.b", name: "Duplicate" }],
+  });
+  assert.equal(editor._form.computeLabel(editor._form.schema[5]), "Navn for sensor.a (række 1)");
+  assert.equal(editor._form.data.row_name_1, "Old");
+  editor._valueChanged({
+    detail: { value: { entity: "sensor.salt", selected_entities: ["sensor.b", "sensor.a", "sensor.c"], theme: "full-dark", row_name_0: "First", row_name_1: "", row_name_2: "Other" } },
+    stopPropagation() {},
+  });
+  const rows = editor.dispatched.detail.config.entities;
+  assert.equal(editor.dispatched.detail.config.theme, "full-dark");
+  assert.equal(rows[0].entity, "sensor.b");
+  assert.equal(rows[0].name, undefined);
+  assert.equal(rows[0].secondary_info, "last_changed");
+  assert.equal(rows[1].name, "Other");
+  assert.equal(rows[2].name, "First");
+  assert.equal(rows[3], "sensor.c");
+  assert.equal(editor._form.data.row_name_0, "");
+  assert.equal(editor._form.data.row_name_1, "Other");
+  assert.equal(editor._form.data.row_name_2, "First");
+  assert.equal(editor._form.computeLabel(editor._form.schema[8]), "Navn for sensor.c (række 4)");
+  editor._valueChanged({
+    detail: { value: { entity: "sensor.salt", selected_entities: ["sensor.a"], row_name_2: "Renamed" } },
+    stopPropagation() {},
+  });
+  assert.equal(editor.dispatched.detail.config.entities[0].entity, "sensor.a");
+  assert.equal(editor.dispatched.detail.config.entities[0].name, "Renamed");
+  assert.equal(editor._form.data.row_name_0, "Renamed");
 });

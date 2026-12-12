@@ -34,6 +34,8 @@ Edit the dashboard, add **HA Water Softening System Card**, and select the perce
 
 Set **Antal kolonner** to one or two for the entity list. The default is two; on screens up to 430 pixels wide the list always uses one column.
 
+Choose **Grey** or **Dark** under **Tema**. Existing cards use Grey by default. Both themes show the salt level as a solid color inside the rounded container.
+
 Existing YAML row names and `secondary_info` settings remain attached to their entities when selecting or reordering them. These options can be changed in the YAML editor. Duplicate rows for the same entity are kept together; removing that entity removes all its rows.
 
 ## YAML configuration
@@ -45,6 +47,7 @@ type: custom:ha-water-softening-system-card
 title: Blødgøringsanlæg
 entity: YOUR_SALT_PERCENTAGE_ENTITY
 columns: 2
+theme: grey
 entities:
   - entity: YOUR_DISTANCE_ENTITY
     name: Afstand til salt
@@ -82,7 +85,7 @@ entities:
     name: Ændring over 7 dage
 ```
 
-`title`, `columns`, and `entities` are optional. Set `columns` to `1` or `2` (default: `2`). Rows may be entity ID strings or objects with `entity`, optional `name`, and optional `secondary_info: last_changed`. Add as many rows as needed, including consumption, price, temperature, calibration, and memory entities. All rows open their respective more-info dialog.
+`title`, `columns`, `theme`, and `entities` are optional. Set `columns` to `1` or `2` (default: `2`) and `theme` to `grey` or `dark` (default: `grey`). Rows may be entity ID strings or objects with `entity`, optional `name`, and optional `secondary_info: last_changed`. Add as many rows as needed, including consumption, price, temperature, calibration, and memory entities. All rows open their respective more-info dialog.
 
 The main entity must return a numeric percentage from 0 to 100. Missing, unknown, unavailable, non-numeric, and out-of-range values are displayed as unavailable rather than an empty or full tank. An unavailable row displays its Home Assistant state; a missing row is marked as not found.
 

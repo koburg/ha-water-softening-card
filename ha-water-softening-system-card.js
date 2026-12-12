@@ -25,6 +25,9 @@ class HaWaterSofteningSystemCard extends HTMLElement {
     if (config.columns !== undefined && config.columns !== 1 && config.columns !== 2) {
       throw new Error("columns skal være 1 eller 2.");
     }
+    if (config.theme !== undefined && config.theme !== "grey" && config.theme !== "dark") {
+      throw new Error("theme skal være grey eller dark.");
+    }
 
     const entities = (config.entities || []).map((item) => {
       const row = typeof item === "string" ? { entity: item } : item;
@@ -137,9 +140,25 @@ class HaWaterSofteningSystemCard extends HTMLElement {
         .changed { color: #a9b9ba; font-size: 10px; margin-top: 4px; }
         .entity-value { font-size: 12px; font-weight: 600; text-align: right; overflow-wrap: anywhere; }
         .arrow { color: #9ab2b3; font-size: 21px; }
+        ha-card.dark { color: #eef4fa; border-color: #293848; background: radial-gradient(ellipse at 18% 0%, #1a2c3c, transparent 48%), linear-gradient(140deg, #101923, #080d13 80%); box-shadow: 0 16px 36px #0005; }
+        .dark .eyebrow, .dark .section-title { color: #9daebd; }
+        .dark .badge { border-color: #36576a; color: #a7dce9; background: transparent; }
+        .dark .metric-label { color: #aebdcb; }
+        .dark .caption, .dark .changed { color: #9aaebf; }
+        .dark .scale { background: #344453; }
+        .dark .scale span { background: #76cce0; }
+        .dark .scale-labels, .dark .arrow { color: #96aaba; }
+        .dark .entity { background: #ffffff08; border-color: #293744; }
+        .dark .entity:hover { background: rgba(255,255,255,.085); }
+        .dark .entity:focus-visible { outline-color: #76cce0; }
+        .dark .tank-body { stroke: #b8dce9; }
+        .dark .tank-lid { fill: #4c6471; stroke: #b8dce9; }
+        .dark .tank-top { fill: #2a3c49; stroke: #b8dce9; }
+        .dark .tank-display { fill: #111e27; }
+        .dark .tank-display-light { fill: #76cce0; }
         @media (max-width: 430px) { .card { padding: 20px; } .hero { grid-template-columns: minmax(110px, 42%) 1fr; gap: 10px; } .entities { grid-template-columns: 1fr; } .badge { display: none; } }
       </style>
-      <ha-card>
+      <ha-card${this._config.theme === "dark" ? ' class="dark"' : ""}>
         <div class="card">
           <div class="heading"><div><div class="eyebrow">Water softening system</div><h2>${this._escape(this._config.title || "Blødgøringsanlæg")}</h2></div><div class="badge">SALTOVERVÅGNING</div></div>
           <div class="hero">
@@ -147,17 +166,15 @@ class HaWaterSofteningSystemCard extends HTMLElement {
               <svg viewBox="0 0 220 310" role="img" aria-label="${this._escape(`Saltbeholder: ${display}`)}">
                 <defs>
                   <linearGradient id="glass" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#e9fbfb" stop-opacity=".19"/><stop offset=".48" stop-color="#c1e9e9" stop-opacity=".04"/><stop offset="1" stop-color="#9bc9c9" stop-opacity=".18"/></linearGradient>
-                  <linearGradient id="salt" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#e6f4f1" stop-opacity=".8"/><stop offset="1" stop-color="#a8c9c4" stop-opacity=".9"/></linearGradient>
-                  <pattern id="tablets" width="31" height="22" patternUnits="userSpaceOnUse"><ellipse cx="9" cy="7" rx="8" ry="5" fill="#f3faf8" opacity=".8"/><ellipse cx="25" cy="18" rx="8" ry="5" fill="#e1efec" opacity=".75"/></pattern>
                   <clipPath id="tank"><rect x="34" y="74" width="152" height="190" rx="17"/></clipPath>
                 </defs>
                 <ellipse cx="110" cy="286" rx="90" ry="11" fill="#0b1011" opacity=".3"/>
-                <rect x="30" y="50" width="160" height="222" rx="24" fill="url(#glass)" stroke="#d7f0ec" stroke-opacity=".48" stroke-width="2"/>
-                <g clip-path="url(#tank)"><rect x="34" y="${fillTop}" width="152" height="${fillHeight}" fill="url(#salt)"/><rect x="34" y="${fillTop}" width="152" height="${fillHeight}" fill="url(#tablets)"/></g>
+                <rect class="tank-body" x="30" y="50" width="160" height="222" rx="24" fill="url(#glass)" stroke="#d7f0ec" stroke-opacity=".48" stroke-width="2"/>
+                <g clip-path="url(#tank)"><rect x="34" y="${fillTop}" width="152" height="${fillHeight}" fill="#b9d5de"/></g>
                 <path d="M47 84v150" stroke="#fff" stroke-opacity=".19" stroke-width="4" stroke-linecap="round"/>
-                <rect x="25" y="39" width="170" height="28" rx="9" fill="#94aaa8" stroke="#d4e5e2" stroke-opacity=".5"/>
-                <path d="M47 39V29q0-12 12-12h102q12 0 12 12v10" fill="#596e6e" stroke="#bcd0cd" stroke-opacity=".55"/>
-                <rect x="88" y="23" width="44" height="10" rx="3" fill="#273d3c"/><rect x="93" y="26" width="27" height="3" rx="1.5" fill="#9cd2c2"/>
+                <rect class="tank-lid" x="25" y="39" width="170" height="28" rx="9" fill="#94aaa8" stroke="#d4e5e2" stroke-opacity=".5"/>
+                <path class="tank-top" d="M47 39V29q0-12 12-12h102q12 0 12 12v10" fill="#596e6e" stroke="#bcd0cd" stroke-opacity=".55"/>
+                <rect class="tank-display" x="88" y="23" width="44" height="10" rx="3" fill="#273d3c"/><rect class="tank-display-light" x="93" y="26" width="27" height="3" rx="1.5" fill="#9cd2c2"/>
                 <path d="M53 264h114" stroke="#e8fffb" stroke-opacity=".3"/>
               </svg>
             </div>
@@ -193,12 +210,17 @@ class HaWaterSofteningSystemCardEditor extends HTMLElement {
         { value: "1", label: "1 kolonne" },
         { value: "2", label: "2 kolonner" },
       ] } } },
+      { name: "theme", selector: { select: { options: [
+        { value: "grey", label: "Grey" },
+        { value: "dark", label: "Dark" },
+      ] } } },
     ];
     this._form.computeLabel = (schema) => ({
       title: "Titel",
       entity: "Salt tilbage (%)",
       selected_entities: "Øvrige entiteter",
       columns: "Antal kolonner",
+      theme: "Tema",
     })[schema.name];
     this._form.computeHelper = (schema) => schema.name === "entity"
       ? "Vælg en sensor, der viser saltbeholdningen i procent."
@@ -222,6 +244,7 @@ class HaWaterSofteningSystemCardEditor extends HTMLElement {
       title: this._config.title,
       entity: this._config.entity,
       columns: String(this._config.columns ?? 2),
+      theme: this._config.theme ?? "grey",
       selected_entities: [...new Set((this._config.entities || []).map((row) =>
         typeof row === "string" ? row : row.entity
       ))],
@@ -242,6 +265,12 @@ class HaWaterSofteningSystemCardEditor extends HTMLElement {
         throw new Error("Antal kolonner skal være 1 eller 2.");
       }
       config.columns = Number(data.columns);
+    }
+    if (data.theme !== undefined) {
+      if (data.theme !== "grey" && data.theme !== "dark") {
+        throw new Error("Tema skal være grey eller dark.");
+      }
+      config.theme = data.theme;
     }
 
     const selected = data.selected_entities || [];

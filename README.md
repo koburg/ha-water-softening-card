@@ -32,6 +32,8 @@ See [Marketplace custom repositories](https://www.home-assistant.io/integrations
 
 Edit the dashboard, add **HA Water Softening System Card**, and select the percentage sensor under **Salt tilbage (%)**. Use **Øvrige entiteter** to add, remove, and reorder any other entities, and optionally set the title. The entity selectors can search all domains. See [Home Assistant's card editor documentation](https://contributors.home-assistant.io/frontend/custom-ui/card-editor/#a-visual-editor-of-your-own).
 
+Set **Antal kolonner** to one or two for the entity list. The default is two; on screens up to 430 pixels wide the list always uses one column.
+
 Existing YAML row names and `secondary_info` settings remain attached to their entities when selecting or reordering them. These options can be changed in the YAML editor. Duplicate rows for the same entity are kept together; removing that entity removes all its rows.
 
 ## YAML configuration
@@ -42,6 +44,7 @@ Replace the placeholders with entity IDs from your own Home Assistant installati
 type: custom:ha-water-softening-system-card
 title: Blødgøringsanlæg
 entity: YOUR_SALT_PERCENTAGE_ENTITY
+columns: 2
 entities:
   - entity: YOUR_DISTANCE_ENTITY
     name: Afstand til salt
@@ -79,7 +82,7 @@ entities:
     name: Ændring over 7 dage
 ```
 
-`title` and `entities` are optional. Rows may be entity ID strings or objects with `entity`, optional `name`, and optional `secondary_info: last_changed`. Add as many rows as needed, including consumption, price, temperature, calibration, and memory entities. All rows open their respective more-info dialog.
+`title`, `columns`, and `entities` are optional. Set `columns` to `1` or `2` (default: `2`). Rows may be entity ID strings or objects with `entity`, optional `name`, and optional `secondary_info: last_changed`. Add as many rows as needed, including consumption, price, temperature, calibration, and memory entities. All rows open their respective more-info dialog.
 
 The main entity must return a numeric percentage from 0 to 100. Missing, unknown, unavailable, non-numeric, and out-of-range values are displayed as unavailable rather than an empty or full tank. An unavailable row displays its Home Assistant state; a missing row is marked as not found.
 

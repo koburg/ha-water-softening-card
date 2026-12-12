@@ -22,6 +22,9 @@ class HaWaterSofteningSystemCard extends HTMLElement {
     if (config.entities !== undefined && !Array.isArray(config.entities)) {
       throw new Error("entities skal være en liste.");
     }
+    if (config.columns !== undefined && config.columns !== 1 && config.columns !== 2) {
+      throw new Error("columns skal være 1 eller 2.");
+    }
 
     const entities = (config.entities || []).map((item) => {
       const row = typeof item === "string" ? { entity: item } : item;
@@ -60,7 +63,7 @@ class HaWaterSofteningSystemCard extends HTMLElement {
   }
 
   getCardSize() {
-    return 7 + Math.ceil((this._config?.entities.length || 0) / 2);
+    return 7 + Math.ceil((this._config?.entities.length || 0) / (this._config?.columns ?? 2));
   }
 
   getGridOptions() {
@@ -124,6 +127,7 @@ class HaWaterSofteningSystemCard extends HTMLElement {
         .scale-labels { display: flex; justify-content: space-between; color: #9aadae; font-size: 10px; }
         .section-title { margin: 0 0 12px; color: #b9c9c9; font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
         .entities { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+        .entities.single-column { grid-template-columns: 1fr; }
         .entity { min-width: 0; display: flex; align-items: center; gap: 10px; width: 100%; padding: 13px; text-align: left; font: inherit; color: inherit; background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.055); border-radius: 12px; cursor: pointer; }
         .entity:hover { background: rgba(255,255,255,.085); }
         .entity:focus-visible { outline: 2px solid #a8e3d4; outline-offset: 2px; }
@@ -162,7 +166,7 @@ class HaWaterSofteningSystemCard extends HTMLElement {
               <div class="scale" aria-hidden="true"><span style="width:${valid ? level : 0}%"></span></div><div class="scale-labels"><span>0 %</span><span>100 %</span></div>
             </div>
           </div>
-          ${rows ? `<div class="section-title">Målinger &amp; indstillinger</div><div class="entities">${rows}</div>` : ""}
+          ${rows ? `<div class="section-title">Målinger &amp; indstillinger</div><div class="entities${this._config.columns === 1 ? " single-column" : ""}">${rows}</div>` : ""}
         </div>
       </ha-card>`;
 
@@ -185,11 +189,16 @@ class HaWaterSofteningSystemCardEditor extends HTMLElement {
       { name: "title", selector: { text: {} } },
       { name: "entity", required: true, selector: { entity: {} } },
       { name: "selected_entities", selector: { entity: { multiple: true, reorder: true } } },
+      { name: "columns", selector: { select: { options: [
+        { value: "1", label: "1 kolonne" },
+        { value: "2", label: "2 kolonner" },
+      ] } } },
     ];
     this._form.computeLabel = (schema) => ({
       title: "Titel",
       entity: "Salt tilbage (%)",
       selected_entities: "Øvrige entiteter",
+      columns: "Antal kolonner",
     })[schema.name];
     this._form.computeHelper = (schema) => schema.name === "entity"
       ? "Vælg en sensor, der viser saltbeholdningen i procent."
@@ -212,6 +221,7 @@ class HaWaterSofteningSystemCardEditor extends HTMLElement {
     this._form.data = {
       title: this._config.title,
       entity: this._config.entity,
+      columns: String(this._config.columns ?? 2),
       selected_entities: [...new Set((this._config.entities || []).map((row) =>
         typeof row === "string" ? row : row.entity
       ))],
@@ -227,6 +237,12 @@ class HaWaterSofteningSystemCardEditor extends HTMLElement {
     else delete config.title;
     if (data.entity) config.entity = data.entity;
     else delete config.entity;
+    if (data.columns !== undefined) {
+      if (data.columns !== "1" && data.columns !== "2") {
+        throw new Error("Antal kolonner skal være 1 eller 2.");
+      }
+      config.columns = Number(data.columns);
+    }
 
     const selected = data.selected_entities || [];
     const existing = this._config.entities || [];

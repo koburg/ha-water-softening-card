@@ -25,8 +25,8 @@ class HaWaterSofteningSystemCard extends HTMLElement {
     if (config.columns !== undefined && config.columns !== 1 && config.columns !== 2) {
       throw new Error("columns skal være 1 eller 2.");
     }
-    if (config.theme !== undefined && config.theme !== "grey" && config.theme !== "dark") {
-      throw new Error("theme skal være grey eller dark.");
+    if (config.theme !== undefined && !["grey", "dark", "full-dark"].includes(config.theme)) {
+      throw new Error("theme skal være grey, dark eller full-dark.");
     }
 
     const entities = (config.entities || []).map((item) => {
@@ -156,9 +156,24 @@ class HaWaterSofteningSystemCard extends HTMLElement {
         .dark .tank-top { fill: #2a3c49; stroke: #b8dce9; }
         .dark .tank-display { fill: #111e27; }
         .dark .tank-display-light { fill: #76cce0; }
+        ha-card.full-dark { color: #f1f1f1; border-color: #313131; background: #000; box-shadow: none; }
+        .full-dark .eyebrow, .full-dark .section-title { color: #b0b0b0; }
+        .full-dark .badge { color: #d3e6e9; border-color: #4a4a4a; background: transparent; }
+        .full-dark .metric-label { color: #bbb; }
+        .full-dark .caption, .full-dark .changed, .full-dark .scale-labels, .full-dark .arrow { color: #aaa; }
+        .full-dark .scale { background: #333; }
+        .full-dark .scale span { background: #b9d5de; }
+        .full-dark .entity { color: #eee; background: #101010; border-color: #333; }
+        .full-dark .entity:hover { background: #222; }
+        .full-dark .entity:focus-visible { outline-color: #b9d5de; }
+        .full-dark .tank-body { stroke: #b8dce9; }
+        .full-dark .tank-lid { fill: #414b50; stroke: #b8dce9; }
+        .full-dark .tank-top { fill: #252e33; stroke: #b8dce9; }
+        .full-dark .tank-display { fill: #11191c; }
+        .full-dark .tank-display-light { fill: #b9d5de; }
         @media (max-width: 430px) { .card { padding: 20px; } .hero { grid-template-columns: minmax(110px, 42%) 1fr; gap: 10px; } .entities { grid-template-columns: 1fr; } .badge { display: none; } }
       </style>
-      <ha-card${this._config.theme === "dark" ? ' class="dark"' : ""}>
+      <ha-card${this._config.theme && this._config.theme !== "grey" ? ` class="${this._config.theme}"` : ""}>
         <div class="card">
           <div class="heading"><div><div class="eyebrow">Water softening system</div><h2>${this._escape(this._config.title || "Blødgøringsanlæg")}</h2></div><div class="badge">SALTOVERVÅGNING</div></div>
           <div class="hero">
@@ -202,7 +217,7 @@ class HaWaterSofteningSystemCardEditor extends HTMLElement {
     super();
     this.attachShadow({ mode: "open" });
     this._form = document.createElement("ha-form");
-    this._form.schema = [
+    this._baseSchema = [
       { name: "title", selector: { text: {} } },
       { name: "entity", required: true, selector: { entity: {} } },
       { name: "selected_entities", selector: { entity: { multiple: true, reorder: true } } },
@@ -213,18 +228,22 @@ class HaWaterSofteningSystemCardEditor extends HTMLElement {
       { name: "theme", selector: { select: { options: [
         { value: "grey", label: "Grey" },
         { value: "dark", label: "Dark" },
+        { value: "full-dark", label: "Full Dark" },
       ] } } },
     ];
-    this._form.computeLabel = (schema) => ({
+    this._form.schema = this._baseSchema;
+    this._form.computeLabel = (schema) => schema.label || ({
       title: "Titel",
       entity: "Salt tilbage (%)",
       selected_entities: "Øvrige entiteter",
       columns: "Antal kolonner",
       theme: "Tema",
     })[schema.name];
-    this._form.computeHelper = (schema) => schema.name === "entity"
-      ? "Vælg en sensor, der viser saltbeholdningen i procent."
-      : undefined;
+    this._form.computeHelper = (schema) => {
+      if (schema.name === "entity") return "Vælg en sensor, der viser saltbeholdningen i procent.";
+      if (schema.name.startsWith("row_name_")) return "Lad feltet være tomt for at bruge entitetens navn.";
+      return undefined;
+    };
     this._form.addEventListener("value-changed", (event) => this._valueChanged(event));
     this.shadowRoot.append(this._form);
   }
@@ -240,14 +259,26 @@ class HaWaterSofteningSystemCardEditor extends HTMLElement {
 
   _updateForm() {
     if (!this._config) return;
+    const rows = this._config.entities || [];
+    const rowIds = rows.map((row) => typeof row === "string" ? row : row.entity);
+    const rowKey = JSON.stringify(rowIds);
+    if (rowKey !== this._rowKey) {
+      this._rowKey = rowKey;
+      this._form.schema = [...this._baseSchema, ...rowIds.map((id, index) => ({
+        name: `row_name_${index}`,
+        label: `Navn for ${id} (række ${index + 1})`,
+        selector: { text: {} },
+      }))];
+    }
     this._form.data = {
       title: this._config.title,
       entity: this._config.entity,
       columns: String(this._config.columns ?? 2),
       theme: this._config.theme ?? "grey",
-      selected_entities: [...new Set((this._config.entities || []).map((row) =>
-        typeof row === "string" ? row : row.entity
-      ))],
+      selected_entities: [...new Set(rowIds)],
+      ...Object.fromEntries(rows.map((row, index) => [
+        `row_name_${index}`, typeof row === "string" ? "" : row.name || "",
+      ])),
     };
   }
 
@@ -267,20 +298,35 @@ class HaWaterSofteningSystemCardEditor extends HTMLElement {
       config.columns = Number(data.columns);
     }
     if (data.theme !== undefined) {
-      if (data.theme !== "grey" && data.theme !== "dark") {
-        throw new Error("Tema skal være grey eller dark.");
+      if (!["grey", "dark", "full-dark"].includes(data.theme)) {
+        throw new Error("Tema skal være grey, dark eller full-dark.");
       }
       config.theme = data.theme;
     }
 
     const selected = data.selected_entities || [];
-    const existing = this._config.entities || [];
+    const existing = (this._config.entities || []).map((row, index) => {
+      const key = `row_name_${index}`;
+      if (!Object.prototype.hasOwnProperty.call(data, key)) return row;
+      const name = data[key];
+      if (name !== undefined && typeof name !== "string") {
+        throw new Error("Rækkens navn skal være en tekst.");
+      }
+      const previousName = typeof row === "string" ? "" : row.name || "";
+      if ((name || "") === previousName) return row;
+      const updated = typeof row === "string" ? { entity: row } : { ...row };
+      if (name) updated.name = name;
+      else delete updated.name;
+      return updated;
+    });
     config.entities = selected.flatMap((id) => {
       const matches = existing.filter((row) => (typeof row === "string" ? row : row.entity) === id);
       return matches.length ? matches : [id];
     });
 
     this._config = config;
+    const rowKey = JSON.stringify(config.entities.map((row) => typeof row === "string" ? row : row.entity));
+    if (rowKey !== this._rowKey) this._updateForm();
     this.dispatchEvent(new CustomEvent("config-changed", {
       detail: { config }, bubbles: true, composed: true,
     }));

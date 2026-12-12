@@ -25,8 +25,8 @@ class HaWaterSofteningSystemCard extends HTMLElement {
     if (config.columns !== undefined && config.columns !== 1 && config.columns !== 2) {
       throw new Error("columns skal være 1 eller 2.");
     }
-    if (config.theme !== undefined && !["grey", "dark", "full-dark"].includes(config.theme)) {
-      throw new Error("theme skal være grey, dark eller full-dark.");
+    if (config.theme !== undefined && !["grey", "dark", "full-dark", "system"].includes(config.theme)) {
+      throw new Error("theme skal være grey, dark, full-dark eller system.");
     }
 
     const entities = (config.entities || []).map((item) => {
@@ -171,6 +171,19 @@ class HaWaterSofteningSystemCard extends HTMLElement {
         .full-dark .tank-top { fill: #252e33; stroke: #b8dce9; }
         .full-dark .tank-display { fill: #11191c; }
         .full-dark .tank-display-light { fill: #b9d5de; }
+        ha-card.system { color: var(--primary-text-color, #212121); border-color: var(--divider-color, rgba(0,0,0,.12)); background: var(--ha-card-background, var(--card-background-color, var(--primary-background-color, #fff))); box-shadow: var(--ha-card-box-shadow, 0 2px 6px rgba(0,0,0,.15)); }
+        .system .eyebrow, .system .section-title, .system .metric-label, .system .caption, .system .changed, .system .scale-labels, .system .arrow { color: var(--secondary-text-color, #727272); }
+        .system .badge { color: var(--primary-color, #03a9f4); border-color: var(--divider-color, rgba(0,0,0,.12)); background: transparent; }
+        .system .scale { background: var(--divider-color, rgba(0,0,0,.12)); }
+        .system .scale span { background: var(--accent-color, var(--primary-color, #03a9f4)); }
+        .system .entity { color: var(--primary-text-color, #212121); background: var(--secondary-background-color, var(--primary-background-color, #fff)); border-color: var(--divider-color, rgba(0,0,0,.12)); }
+        .system .entity:hover { background: var(--secondary-background-color, var(--primary-background-color, #fff)); filter: brightness(.95); }
+        .system .entity:focus-visible { outline-color: var(--primary-color, #03a9f4); }
+        .system .tank-body { stroke: var(--secondary-text-color, #727272); }
+        .system .tank-lid { fill: var(--secondary-background-color, #e6e6e6); stroke: var(--divider-color, #888); }
+        .system .tank-top { fill: var(--card-background-color, #fff); stroke: var(--secondary-text-color, #727272); }
+        .system .tank-display { fill: var(--primary-background-color, #f5f5f5); }
+        .system .tank-display-light { fill: var(--primary-color, #03a9f4); }
         @media (max-width: 430px) { .card { padding: 20px; } .hero { grid-template-columns: minmax(110px, 42%) 1fr; gap: 10px; } .entities { grid-template-columns: 1fr; } .badge { display: none; } }
       </style>
       <ha-card${this._config.theme && this._config.theme !== "grey" ? ` class="${this._config.theme}"` : ""}>
@@ -229,6 +242,7 @@ class HaWaterSofteningSystemCardEditor extends HTMLElement {
         { value: "grey", label: "Grey" },
         { value: "dark", label: "Dark" },
         { value: "full-dark", label: "Full Dark" },
+        { value: "system", label: "System (følg Home Assistant-tema)" },
       ] } } },
     ];
     this._form.schema = this._baseSchema;
@@ -298,8 +312,8 @@ class HaWaterSofteningSystemCardEditor extends HTMLElement {
       config.columns = Number(data.columns);
     }
     if (data.theme !== undefined) {
-      if (!["grey", "dark", "full-dark"].includes(data.theme)) {
-        throw new Error("Tema skal være grey, dark eller full-dark.");
+      if (!["grey", "dark", "full-dark", "system"].includes(data.theme)) {
+        throw new Error("Tema skal være grey, dark, full-dark eller system.");
       }
       config.theme = data.theme;
     }

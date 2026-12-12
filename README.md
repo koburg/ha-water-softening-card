@@ -34,7 +34,7 @@ Edit the dashboard, add **HA Water Softening System Card**, and select the perce
 
 Set **Antal kolonner** to one or two for the entity list. The default is two; on screens up to 430 pixels wide the list always uses one column.
 
-Choose **Grey**, **Dark**, or **Full Dark** under **Tema**. Existing cards use Grey by default. All themes show the salt level as a solid color inside the rounded container.
+Choose **Grey**, **Dark**, **Full Dark**, or **System (følg Home Assistant-tema)** under **Tema**. Existing cards use Grey by default. System uses Home Assistant's active theme colors, including light/dark mode and custom themes. All themes show the salt level as a solid color inside the rounded container.
 
 Edit each row's **Navn for ...** field to change its displayed name on this card; leave it empty to use the entity's Home Assistant name. Existing YAML row names and `secondary_info` settings remain attached to their rows when selecting or reordering entities. `secondary_info` can be changed in the YAML editor. Duplicate rows for the same entity have separate name fields and are kept together; removing that entity removes all its rows.
 
@@ -85,7 +85,7 @@ entities:
     name: Ændring over 7 dage
 ```
 
-`title`, `columns`, `theme`, and `entities` are optional. Set `columns` to `1` or `2` (default: `2`) and `theme` to `grey`, `dark`, or `full-dark` (default: `grey`). Rows may be entity ID strings or objects with `entity`, optional `name`, and optional `secondary_info: last_changed`. Add as many rows as needed, including consumption, price, temperature, calibration, and memory entities. All rows open their respective more-info dialog.
+`title`, `columns`, `theme`, and `entities` are optional. Set `columns` to `1` or `2` (default: `2`) and `theme` to `grey`, `dark`, `full-dark`, or `system` (default: `grey`). The `system` theme follows Home Assistant's active theme. Rows may be entity ID strings or objects with `entity`, optional `name`, and optional `secondary_info: last_changed`. Add as many rows as needed, including consumption, price, temperature, calibration, and memory entities. All rows open their respective more-info dialog.
 
 The main entity must return a numeric percentage from 0 to 100. Missing, unknown, unavailable, non-numeric, and out-of-range values are displayed as unavailable rather than an empty or full tank. An unavailable row displays its Home Assistant state; a missing row is marked as not found.
 

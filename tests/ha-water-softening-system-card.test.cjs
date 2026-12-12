@@ -106,6 +106,10 @@ test("themes retain the solid rounded tank fill and default to grey", () => {
   card.setConfig({ entity: "sensor.salt", theme: "dark" });
   assert.match(card.shadowRoot.innerHTML, /<ha-card class="dark">/);
   assert.match(card.shadowRoot.innerHTML, /height="25\.175" fill="#b9d5de"/);
+  card.setConfig({ entity: "sensor.salt", theme: "system" });
+  assert.match(card.shadowRoot.innerHTML, /<ha-card class="system">/);
+  assert.match(card.shadowRoot.innerHTML, /ha-card\.system \{[^}]*background: var\(--ha-card-background/);
+  assert.match(card.shadowRoot.innerHTML, /\.system \.entity \{[^}]*var\(--primary-text-color/);
   card.setConfig({ entity: "sensor.salt", theme: "grey" });
   assert.match(card.shadowRoot.innerHTML, /<ha-card>/);
   card.setConfig({ entity: "sensor.salt", theme: "full-dark" });
@@ -143,7 +147,7 @@ test("visual editor provides entity selectors for the salt level and extra rows"
   assert.equal(editor._form.data.columns, "2");
   assert.equal(editor._form.data.theme, "grey");
   assert.deepEqual(Array.from(editor._form.schema[3].selector.select.options, (option) => option.value), ["1", "2"]);
-  assert.deepEqual(Array.from(editor._form.schema[4].selector.select.options, (option) => option.value), ["grey", "dark", "full-dark"]);
+  assert.deepEqual(Array.from(editor._form.schema[4].selector.select.options, (option) => option.value), ["grey", "dark", "full-dark", "system"]);
 });
 
 test("visual edits preserve row options, duplicates, other settings and selected order", () => {

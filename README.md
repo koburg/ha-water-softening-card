@@ -34,7 +34,7 @@ Edit the dashboard, add **HA Water Softening System Card**, and select the perce
 
 Set **Antal kolonner** to one or two for the entity list. The default is two; on screens up to 430 pixels wide the list always uses one column.
 
-Choose **Grey**, **Dark**, **Full Dark**, or **System (følg Home Assistant-tema)** under **Tema**. Existing cards use Grey by default. System uses Home Assistant's active theme colors, including light/dark mode and custom themes. All themes show the salt level as a solid color inside the rounded container.
+Choose **Grey**, **Dark**, **Full Dark**, or **System (følg Home Assistant-tema)** under **Tema**. Existing cards use Grey by default. System uses Home Assistant's active theme colors, including light/dark mode and custom themes. All themes show the salt level as a solid color inside the rounded container, with an opaque lid that hides the tank edge beneath it.
 
 Edit each row's **Navn for ...** field to change its displayed name on this card; leave it empty to use the entity's Home Assistant name. Existing YAML row names and `secondary_info` settings remain attached to their rows when selecting or reordering entities. `secondary_info` can be changed in the YAML editor. Duplicate rows for the same entity have separate name fields and are kept together; removing that entity removes all its rows.
 

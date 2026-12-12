@@ -110,6 +110,9 @@ test("themes retain the solid rounded tank fill and default to grey", () => {
   assert.match(card.shadowRoot.innerHTML, /<ha-card class="system">/);
   assert.match(card.shadowRoot.innerHTML, /ha-card\.system \{[^}]*background: var\(--ha-card-background/);
   assert.match(card.shadowRoot.innerHTML, /\.system \.entity \{[^}]*var\(--primary-text-color/);
+  assert.match(card.shadowRoot.innerHTML, /\.system \.tank-lid-mask, \.system \.tank-lid \{[^}]*fill: #414b50; fill-opacity: 1; opacity: 1;/);
+  assert.match(card.shadowRoot.innerHTML, /class="tank-lid-mask" x="34" y="49" width="152" height="18"/);
+  assert.ok(card.shadowRoot.innerHTML.indexOf('class="tank-lid-mask"') < card.shadowRoot.innerHTML.indexOf('class="tank-lid"'));
   card.setConfig({ entity: "sensor.salt", theme: "grey" });
   assert.match(card.shadowRoot.innerHTML, /<ha-card>/);
   card.setConfig({ entity: "sensor.salt", theme: "full-dark" });

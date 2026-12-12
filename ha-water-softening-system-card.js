@@ -140,6 +140,7 @@ class HaWaterSofteningSystemCard extends HTMLElement {
         .changed { color: #a9b9ba; font-size: 10px; margin-top: 4px; }
         .entity-value { font-size: 12px; font-weight: 600; text-align: right; overflow-wrap: anywhere; }
         .arrow { color: #9ab2b3; font-size: 21px; }
+        .tank-lid-mask { fill: #94aaa8; fill-opacity: 1; opacity: 1; }
         ha-card.dark { color: #eef4fa; border-color: #293848; background: radial-gradient(ellipse at 18% 0%, #1a2c3c, transparent 48%), linear-gradient(140deg, #101923, #080d13 80%); box-shadow: 0 16px 36px #0005; }
         .dark .eyebrow, .dark .section-title { color: #9daebd; }
         .dark .badge { border-color: #36576a; color: #a7dce9; background: transparent; }
@@ -156,6 +157,7 @@ class HaWaterSofteningSystemCard extends HTMLElement {
         .dark .tank-top { fill: #2a3c49; stroke: #b8dce9; }
         .dark .tank-display { fill: #111e27; }
         .dark .tank-display-light { fill: #76cce0; }
+        .dark .tank-lid-mask { fill: #4c6471; }
         ha-card.full-dark { color: #f1f1f1; border-color: #313131; background: #000; box-shadow: none; }
         .full-dark .eyebrow, .full-dark .section-title { color: #b0b0b0; }
         .full-dark .badge { color: #d3e6e9; border-color: #4a4a4a; background: transparent; }
@@ -171,6 +173,7 @@ class HaWaterSofteningSystemCard extends HTMLElement {
         .full-dark .tank-top { fill: #252e33; stroke: #b8dce9; }
         .full-dark .tank-display { fill: #11191c; }
         .full-dark .tank-display-light { fill: #b9d5de; }
+        .full-dark .tank-lid-mask { fill: #414b50; }
         ha-card.system { color: var(--primary-text-color, #212121); border-color: var(--divider-color, rgba(0,0,0,.12)); background: var(--ha-card-background, var(--card-background-color, var(--primary-background-color, #fff))); box-shadow: var(--ha-card-box-shadow, 0 2px 6px rgba(0,0,0,.15)); }
         .system .eyebrow, .system .section-title, .system .metric-label, .system .caption, .system .changed, .system .scale-labels, .system .arrow { color: var(--secondary-text-color, #727272); }
         .system .badge { color: var(--primary-color, #03a9f4); border-color: var(--divider-color, rgba(0,0,0,.12)); background: transparent; }
@@ -180,7 +183,8 @@ class HaWaterSofteningSystemCard extends HTMLElement {
         .system .entity:hover { background: var(--secondary-background-color, var(--primary-background-color, #fff)); filter: brightness(.95); }
         .system .entity:focus-visible { outline-color: var(--primary-color, #03a9f4); }
         .system .tank-body { stroke: var(--secondary-text-color, #727272); }
-        .system .tank-lid { fill: var(--secondary-background-color, #e6e6e6); stroke: var(--divider-color, #888); }
+        .system .tank-lid-mask, .system .tank-lid { fill: #414b50; fill-opacity: 1; opacity: 1; }
+        .system .tank-lid { stroke: var(--divider-color, #888); }
         .system .tank-top { fill: var(--card-background-color, #fff); stroke: var(--secondary-text-color, #727272); }
         .system .tank-display { fill: var(--primary-background-color, #f5f5f5); }
         .system .tank-display-light { fill: var(--primary-color, #03a9f4); }
@@ -200,6 +204,7 @@ class HaWaterSofteningSystemCard extends HTMLElement {
                 <rect class="tank-body" x="30" y="50" width="160" height="222" rx="24" fill="url(#glass)" stroke="#d7f0ec" stroke-opacity=".48" stroke-width="2"/>
                 <g clip-path="url(#tank)"><rect x="34" y="${fillTop}" width="152" height="${fillHeight}" fill="#b9d5de"/></g>
                 <path d="M47 84v150" stroke="#fff" stroke-opacity=".19" stroke-width="4" stroke-linecap="round"/>
+                <rect class="tank-lid-mask" x="34" y="49" width="152" height="18" fill="#94aaa8"/>
                 <rect class="tank-lid" x="25" y="39" width="170" height="28" rx="9" fill="#94aaa8" stroke="#d4e5e2" stroke-opacity=".5"/>
                 <path class="tank-top" d="M47 39V29q0-12 12-12h102q12 0 12 12v10" fill="#596e6e" stroke="#bcd0cd" stroke-opacity=".55"/>
                 <rect class="tank-display" x="88" y="23" width="44" height="10" rx="3" fill="#273d3c"/><rect class="tank-display-light" x="93" y="26" width="27" height="3" rx="1.5" fill="#9cd2c2"/>
